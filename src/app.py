@@ -9,6 +9,7 @@ from src.entrypoints import monitoring, router
 from src.middleware.logger_middleware import LoggerMiddleware
 from src.services.run_service import RunService
 from src.utils.dependencies import api_key_dependency
+from src.utils.rate_limits import requests_limit_dependency
 from src.utils.vercel_identity import VercelIdentityMiddleware
 
 logger.configure(**logger_config())
@@ -49,6 +50,9 @@ def get_app() -> FastAPI:
         logger=logger,
     )
     _app.include_router(monitoring.router, tags=["Monitoring"])
-    _app.include_router(router=router, dependencies=[Depends(api_key_dependency)])
+    _app.include_router(
+        router=router,
+        dependencies=[Depends(api_key_dependency), Depends(requests_limit_dependency)],
+    )
 
     return _app

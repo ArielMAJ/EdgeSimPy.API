@@ -110,9 +110,7 @@ async def test_unplaced_service_never_answers(client, services):
     for service in scenario["Service"]:
         service["attributes"].update(_available=True, cpu_demand=10**6)
     services.files["/scenario.json"] = json.dumps(scenario).encode()
-    await client.post(
-        "/simulation/runs", json=request_for(services, max_steps=60)
-    )
+    await client.post("/simulation/runs", json=request_for(services, max_steps=60))
     summary = services.reports[id_of("run")][-1]["summary"]
     assert summary["answeredRequests"] == 0
     assert summary["waitingRequests"] == summary["requests"] > 0

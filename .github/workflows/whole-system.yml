@@ -1,0 +1,15 @@
+name: Whole system
+
+# Starts every service with this change, and uses the app in a browser
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  whole-system:
+    name: Whole system
+    uses: ArielMAJ/EdgeSimPy.WEB.Sys/.github/workflows/whole-system.yml@dev
+    with:
+      service: api
