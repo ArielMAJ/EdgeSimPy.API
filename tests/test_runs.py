@@ -4,13 +4,15 @@ import json
 import pytest
 
 from src.configs.env import Config
+from src.services.run_service import RunService
+from tests.conftest import id_of
 
 pytestmark = pytest.mark.anyio
 
 
 def request_for(services, name="run", **changes) -> dict:
     return {
-        "run_uuid": name,
+        "run_uuid": id_of(name),
         "owner_id": 1,
         "algorithm": "smms",
         "input_url": f"{services.url}/scenario.json",
@@ -24,11 +26,14 @@ def request_for(services, name="run", **changes) -> dict:
 async def test_results_are_uploaded_and_reported(client, services):
     response = await client.post("/simulation/runs", json=request_for(services))
     assert response.status_code == 200
-    started, finished = services.reports["run"]
+    started, finished = services.reports[id_of("run")]
     assert started == {"status": "running"}
     assert finished["status"] == "succeeded"
     assert finished["summary"]["steps"] == 12
     assert finished["summary"]["placedServices"] == 3
+    # Every user makes one request in each step
+    users = finished["summary"]["users"]
+    assert finished["summary"]["requests"] == users * 12
 
     trace = services.saved("run-trace")
     assert [frame["step"] for frame in trace["frames"]] == list(range(13))
@@ -61,10 +66,10 @@ async def test_can_answer_before_the_run_finishes(client, services, monkeypatch)
     response = await client.post("/simulation/runs", json=request_for(services))
     assert response.status_code == 202
     for _ in range(100):
-        if len(services.reports.get("run", [])) == 2:
+        if len(services.reports.get(id_of("run"), [])) == 2:
             break
         await asyncio.sleep(0.1)
-    assert services.reports["run"][-1]["status"] == "succeeded"
+    assert services.reports[id_of("run")][-1]["status"] == "succeeded"
 
 
 @pytest.mark.parametrize(
@@ -78,14 +83,14 @@ async def test_can_answer_before_the_run_finishes(client, services, monkeypatch)
 async def test_bad_scenarios_are_explained(client, services, content, reason):
     services.files["/scenario.json"] = content
     await client.post("/simulation/runs", json=request_for(services))
-    assert services.reports["run"][-1]["status"] == "failed"
-    assert reason in services.reports["run"][-1]["error"]
+    assert services.reports[id_of("run")][-1]["status"] == "failed"
+    assert reason in services.reports[id_of("run")][-1]["error"]
 
 
 async def test_endless_run_is_stopped(client, services, monkeypatch):
     monkeypatch.setattr(Config, "RUN_TIMEOUT_SECONDS", 0.05)
     await client.post("/simulation/runs", json=request_for(services))
-    assert "was stopped" in services.reports["run"][-1]["error"]
+    assert "was stopped" in services.reports[id_of("run")][-1]["error"]
 
 
 async def test_deleted_run_is_skipped(client, services):
@@ -108,6 +113,38 @@ async def test_unplaced_service_never_answers(client, services):
     await client.post(
         "/simulation/runs", json=request_for(services, max_steps=60)
     )
-    summary = services.reports["run"][-1]["summary"]
+    summary = services.reports[id_of("run")][-1]["summary"]
     assert summary["answeredRequests"] == 0
     assert summary["waitingRequests"] == summary["requests"] > 0
+
+
+async def test_restart_is_reported(client, services, monkeypatch):
+    monkeypatch.setattr(Config, "WAIT_FOR_RUNS", False)
+    await client.post("/simulation/runs", json=request_for(services))
+    while not services.reports:
+        await asyncio.sleep(0.01)
+    await RunService.stop_all()
+    assert services.reports[id_of("run")][-1] == {
+        "status": "failed",
+        "error": "The simulator was restarted. Run it again.",
+    }
+
+
+async def test_run_id_can_not_change_the_address(client, services):
+    body = {**request_for(services), "run_uuid": "../accounts?x="}
+    assert (await client.post("/simulation/runs", json=body)).status_code == 422
+
+
+async def test_long_runs_do_not_repeat_the_past(client, services):
+    body = request_for(services, max_steps=100)
+    await client.post("/simulation/runs", json=body)
+    last = services.saved("run-metrics")["User"][-1]
+    assert all(len(steps) <= 3 for steps in last["Making Requests"].values())
+
+
+async def test_only_health_is_open(client):
+    no_key = {"API-KEY": ""}
+    assert (await client.get("/health", headers=no_key)).status_code == 200
+    path = "/simulation/algorithms"
+    assert (await client.get(path, headers=no_key)).status_code == 401
+    assert (await client.get("/docs")).status_code == 404

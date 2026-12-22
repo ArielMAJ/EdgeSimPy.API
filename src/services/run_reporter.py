@@ -5,6 +5,7 @@ from loguru import logger
 
 from src.configs.env import Config
 from src.schemas.run_schema import RunRequest
+from src.utils.vercel_identity import identity_headers
 
 
 class RunReporter:
@@ -34,7 +35,9 @@ class RunReporter:
             try:
                 async with httpx.AsyncClient(timeout=10) as client:
                     response = await client.patch(
-                        self.url, json=body, headers=self.headers
+                        self.url,
+                        json=body,
+                        headers={**self.headers, **identity_headers()},
                     )
                 if response.status_code in (404, 409):
                     return False

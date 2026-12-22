@@ -37,6 +37,14 @@ class RunService:
         return False
 
     @classmethod
+    async def stop_all(cls) -> None:
+        """Ends the runs in the background, telling the Logger about each one."""
+        tasks = list(cls._background)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+    @classmethod
     async def _execute(cls, run: RunRequest) -> None:
         if cls._slots is None:
             cls._slots = asyncio.Semaphore(Config.MAX_CONCURRENT_RUNS)
@@ -51,6 +59,11 @@ class RunService:
                 await reporter.succeeded(**result)
             else:
                 await reporter.failed(result["error"])
+        except asyncio.CancelledError:
+            await asyncio.shield(
+                reporter.failed("The simulator was restarted. Run it again.")
+            )
+            raise
         except Exception as error:
             logger.exception(f"Run {run.run_uuid} could not be completed: {error}")
             await reporter.failed("The simulator had an internal problem.")

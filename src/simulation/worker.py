@@ -61,6 +61,7 @@ def run_simulation(run: dict, scenario: dict) -> tuple[dict, dict]:
     def monitor() -> None:
         collect_metrics()
         recorder.record_step()
+        forget_old_requests(model_step=simulator.schedule.steps)
 
     simulator.monitor = monitor
     simulator.run_model()
@@ -69,6 +70,18 @@ def run_simulation(run: dict, scenario: dict) -> tuple[dict, dict]:
         algorithm=run["algorithm"], seed=run["seed"], maxSteps=run["max_steps"]
     )
     return trace, simulator.agent_metrics
+
+
+def forget_old_requests(model_step: int) -> None:
+    """
+    EdgeSimPy keeps whether each user made a request in every past step, and copies all
+    of it to the metrics of every step. In long runs that takes most of the memory and
+    time. Only the current steps are used, and the past ones already are in the metrics.
+    """
+    for user in esp.User.all():
+        for steps in user.making_requests.values():
+            for step in [step for step in steps if int(step) < model_step]:
+                del steps[step]
 
 
 def execute(run: dict) -> dict:

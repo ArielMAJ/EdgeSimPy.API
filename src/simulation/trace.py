@@ -68,7 +68,8 @@ class TraceRecorder:
         }
 
     def summary(self) -> dict:
-        stats = [frame["stats"] for frame in self.frames]
+        # The first frame shows how it was before the simulation
+        stats = [frame["stats"] for frame in self.frames[1:]]
         last = stats[-1]
         answered = sum(s["answered"] for s in stats)
         late = sum(s["late"] for s in stats)
@@ -177,13 +178,15 @@ class TraceRecorder:
         requests = []
         for app in user.applications:
             key = str(app.id)
-            step = str(max(self.simulator.schedule.steps, 1))
+            step = str(self.simulator.schedule.steps)
             if not user.making_requests.get(key, {}).get(step, False):
                 continue
             delay = user.delays.get(key)
-            if any(service.server is None for service in app.services):
-                # EdgeSimPy can compute a delay for a service that runs nowhere, when
-                # the scenario marks it as available from the start
+            if any(s.server is None or not s._available for s in app.services):
+                # EdgeSimPy only updates the delay when the user moves or the service
+                # arrives, so it can be an old one while the service is on its way. It
+                # also gives one to a service that runs nowhere, when the scenario
+                # marks it as available from the start
                 delay = None
             if delay is None or not math.isfinite(delay):
                 requests.append([app.id, None, False, []])

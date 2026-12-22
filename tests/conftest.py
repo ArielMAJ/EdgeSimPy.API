@@ -1,6 +1,7 @@
 import gzip
 import json
 import threading
+import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -12,6 +13,10 @@ from src.configs.env import Config
 from src.services.run_service import RunService
 
 SCENARIO = Path(__file__).parent / "fixtures" / "small_scenario.json"
+
+
+def id_of(name: str) -> str:
+    return str(uuid.uuid5(uuid.NAMESPACE_DNS, name))
 
 
 class FakeServices:
@@ -42,7 +47,7 @@ class FakeServices:
 
             def do_PATCH(self):
                 run_uuid = self.path.rsplit("/", 1)[-1]
-                if run_uuid == "deleted":
+                if run_uuid == id_of("deleted"):
                     return self._reply(404)
                 report = json.loads(self._body())
                 fake.reports.setdefault(run_uuid, []).append(report)

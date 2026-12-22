@@ -1,3 +1,5 @@
+from uuid import UUID
+
 from pydantic import AfterValidator, BaseModel, Field, HttpUrl
 from typing_extensions import Annotated
 
@@ -10,7 +12,7 @@ StorageUrl = Annotated[HttpUrl, AfterValidator(validate_storage_url)]
 class RunRequest(BaseModel):
     """A run to execute. Files are exchanged by link, never in the body."""
 
-    run_uuid: str = Field(min_length=1, max_length=64)
+    run_uuid: UUID
     owner_id: int
     algorithm: SimulationInputAlgorithm
     input_url: StorageUrl
@@ -22,7 +24,7 @@ class RunRequest(BaseModel):
 
 
 class RunAccepted(BaseModel):
-    run_uuid: str
+    run_uuid: UUID
     finished: bool
     """False when the run continues in the background."""
 
