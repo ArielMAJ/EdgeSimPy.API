@@ -9,7 +9,7 @@ from src.configs.env import Config
 from src.schemas.run_schema import RunRequest
 from src.services.run_reporter import RunReporter
 
-PRIVATE_VARIABLES = {"API_KEY", "LOGGER_API_KEY"}
+PRIVATE_VARIABLES = {"API_KEY", "LOGGER_API_KEY", "LOGGER_BYPASS_SECRET"}
 
 
 class RunService:

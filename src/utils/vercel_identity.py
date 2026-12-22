@@ -26,6 +26,12 @@ class VercelIdentityMiddleware:
         await self.app(scope, receive, send)
 
 
-def identity_headers() -> dict[str, str]:
+def identity_headers(bypass_secret: str = "") -> dict[str, str]:
+    """
+    What opens the protection of another service: the secret that service gave to this
+    one, or the token, if it has this project in its Trusted Sources.
+    """
+    if bypass_secret:
+        return {"x-vercel-protection-bypass": bypass_secret}
     token = _token.get()
     return {"x-vercel-trusted-oidc-idp-token": token} if token else {}

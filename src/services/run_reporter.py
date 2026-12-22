@@ -37,7 +37,7 @@ class RunReporter:
                     response = await client.patch(
                         self.url,
                         json=body,
-                        headers={**self.headers, **identity_headers()},
+                        headers={**self.headers, **identity_headers(Config.LOGGER_BYPASS_SECRET)},
                     )
                 if response.status_code in (404, 409):
                     return False
