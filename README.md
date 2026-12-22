@@ -1,20 +1,21 @@
-# FastAPI Backend Template
+# EdgeSimPy.API
 
-A FastAPI backend template for a kickstart on new projects.
+Runs simulations with [EdgeSimPy](https://github.com/ArielMAJ/EdgeSimPy). Part of the [EdgeSimPy web system](https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys).
 
-## Features
+- Every simulation runs in **its own process** (`python -m src.simulation.worker`), because EdgeSimPy keeps its state in globals. Many can run at the same time without affecting each other.
+- Big files never pass through the API. It gets a **link** to the scenario, downloads it, and uploads the results to other links.
+- It tells the Logger when a run starts, ends or fails.
 
-- **FastAPI**: A modern, fast web framework for building APIs with Python.
-- **Swagger UI**: FastAPI automatically generates interactive API documentation.
-- **SQLAlchemy**: Database toolkit and ORM for SQL databases.
-- **Alembic**: Lightweight database migration tool for SQLAlchemy.
-- **Pytest**: Testing framework.
-- **Poetry**: Dependency management and packaging.
-- **Pre-commit**: Framework for managing and maintaining multi-language pre-commit hooks.
-- **Makefile**: Simplified commands for development tasks.
-- **Docker Compose**: Containerized development environment for Postgres database.
-- **.env**: Environment variables management.
-- **GitHub Actions**: CI/CD workflows for automated testing.
+| Endpoint | What it does |
+| --- | --- |
+| `GET /simulation/algorithms` | Lists the placement algorithms |
+| `POST /simulation/runs` | Starts a run |
+
+Each run writes two compressed JSON files: `trace.json.gz`, with what happened in every step, for the viewer, and `metrics.json.gz`, with the raw EdgeSimPy metrics.
+
+It only downloads from and uploads to the hosts in `STORAGE_HOSTS`. On Vercel the function answers when the run ends, so a run can't take longer than its time limit. Elsewhere it answers at once and runs in the background.
+
+To add an algorithm, add it to `src/esp_algorithms/__init__.py` and `SimulationInputAlgorithm`. The app lists it by itself.
 
 ## Installation and Setup
 
