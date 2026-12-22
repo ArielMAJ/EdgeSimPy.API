@@ -1,5 +1,3 @@
-import multiprocessing
-
 import uvicorn
 
 from src.configs.env import Config
@@ -7,7 +5,6 @@ from src.configs.env import Config
 
 def main() -> None:
     """Entrypoint of the application."""
-    multiprocessing.set_start_method("spawn")
     uvicorn.run(
         "src.app:get_app",
         workers=Config.WORKERS_COUNT,

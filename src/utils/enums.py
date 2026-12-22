@@ -2,17 +2,7 @@ from enum import StrEnum, auto
 
 
 class SimulationInputAlgorithm(StrEnum):
-    """
-    Enum for simulation input algorithms.
-    """
+    """Algorithms that can manage the services of a simulation."""
 
     SMMS = auto()
     THEA = auto()
-
-
-class SimulationResultOptions(StrEnum):
-    """
-    Enum for transforming service names.
-    """
-
-    SERVICE = auto()
