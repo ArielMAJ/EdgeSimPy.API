@@ -1,0 +1,5 @@
+# Vercel prefers pyproject.toml, but doesn't read the format Poetry uses here, so it
+# would install nothing. Without it, it uses requirements.txt, which has the exact versions.
+pyproject.toml
+poetry.lock
+tests
