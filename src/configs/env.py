@@ -21,6 +21,11 @@ class Config:
 
     LOGGER_API_URL: str = os.getenv("LOGGER_API_URL")
     LOGGER_API_KEY: str = os.getenv("LOGGER_API_KEY")
+    LOGGER_BYPASS_SECRET: str = os.getenv("LOGGER_BYPASS_SECRET", "")
+    """
+    Opens Vercel's Deployment Protection of the other service, which refuses everyone
+    without it. Only needed on Vercel.
+    """
 
     API_KEY: str = os.getenv("API_KEY")
     """Key other services must send to use this one."""
