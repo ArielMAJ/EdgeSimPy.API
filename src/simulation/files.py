@@ -1,12 +1,12 @@
 import gzip
 import json
-import math
 from typing import Any
 
 import httpx
 
 from src.configs.env import Config
 from src.simulation.errors import SimulationError
+from src.simulation.json_values import replace_non_finite, restore_infinity
 
 TIMEOUT = httpx.Timeout(60)
 
@@ -48,26 +48,3 @@ def upload_json(url: str, data: Any) -> int:
     except httpx.HTTPError as error:
         raise SimulationError("The results could not be saved.") from error
     return len(content)
-
-
-def replace_non_finite(value: Any) -> Any:
-    """JSON has no infinity, and other languages refuse Python's version of it."""
-    if isinstance(value, dict):
-        return {str(k): replace_non_finite(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [replace_non_finite(v) for v in value]
-    if isinstance(value, float) and not math.isfinite(value):
-        if math.isnan(value):
-            return None
-        return "Infinity" if value > 0 else "-Infinity"
-    return value
-
-
-def restore_infinity(value: Any) -> Any:
-    if isinstance(value, dict):
-        return {k: restore_infinity(v) for k, v in value.items()}
-    if isinstance(value, list):
-        return [restore_infinity(v) for v in value]
-    if value in ("Infinity", "-Infinity"):
-        return float(value)
-    return value

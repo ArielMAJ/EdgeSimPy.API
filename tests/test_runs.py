@@ -14,7 +14,7 @@ def request_for(services, name="run", **changes) -> dict:
     return {
         "run_uuid": id_of(name),
         "owner_id": 1,
-        "algorithm": "smms",
+        "algorithm": "ignis",
         "input_url": f"{services.url}/scenario.json",
         "trace_upload_url": f"{services.url}/{name}-trace",
         "metrics_upload_url": f"{services.url}/{name}-metrics",
@@ -49,7 +49,7 @@ async def test_simultaneous_runs_do_not_mix(client, services):
             client.post(
                 "/simulation/runs",
                 json=request_for(
-                    services, f"r{i}", algorithm="thea" if i % 2 else "smms"
+                    services, f"r{i}", algorithm="thea" if i % 2 else "ignis"
                 ),
             )
             for i in range(6)
