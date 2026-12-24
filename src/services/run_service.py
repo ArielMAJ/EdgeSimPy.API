@@ -7,6 +7,7 @@ from loguru import logger
 
 from src.configs.env import Config
 from src.schemas.run_schema import RunRequest
+from src.services.person_run import run_person_algorithm
 from src.services.run_reporter import RunReporter
 
 PRIVATE_VARIABLES = {"API_KEY", "LOGGER_API_KEY", "LOGGER_BYPASS_SECRET"}
@@ -54,7 +55,9 @@ class RunService:
                 if not await reporter.running():
                     logger.warning(f"Run {run.run_uuid} is no longer expected, skipped")
                     return
-                result = await cls._simulate(run)
+                result = await (
+                    run_person_algorithm(run) if run.code else cls._simulate(run)
+                )
             if result.pop("ok"):
                 await reporter.succeeded(**result)
             else:

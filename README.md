@@ -8,14 +8,27 @@ Runs simulations with [EdgeSimPy](https://github.com/ArielMAJ/EdgeSimPy). Part o
 
 | Endpoint | What it does |
 | --- | --- |
-| `GET /simulation/algorithms` | Lists the placement algorithms |
+| `GET /simulation/algorithms` | Lists the algorithms that come with the system, with their code |
+| `POST /simulation/algorithms/check` | Says what stops some code from running here, and where |
 | `POST /simulation/runs` | Starts a run |
 
 Each run writes two compressed JSON files: `trace.json.gz`, with what happened in every step, for the viewer, and `metrics.json.gz`, with the raw EdgeSimPy metrics.
 
 It only downloads from and uploads to the hosts in `STORAGE_HOSTS`. On Vercel the function answers when the run ends, so a run can't take longer than its time limit. Elsewhere it answers at once and runs in the background.
 
-To add an algorithm, add it to `src/esp_algorithms/__init__.py` and `SimulationInputAlgorithm`. The app lists it by itself.
+The algorithms that come with the system are in `src/esp_algorithms`, one file each. People can also send their own, in the same format: a file with a function `algorithm(parameters)`, which runs in every step.
+
+## The code of people
+
+It is never run by this service, which has keys and reaches the others. It goes through:
+
+1. **A check** (`src/simulation/checker.py`), which reads the code without running it and refuses modules and names that reach the machine. It is for clear answers, as Python can always be tricked from inside.
+2. **A sandbox**, chosen by `SANDBOX`:
+   - `vercel`, online: a new virtual machine for each run, with no network, destroyed at the end. The first run prepares one with the simulator, and the others start from its copy.
+   - `service`, for development: the same image running `python -m src.sandbox.server`, in a container with no network other than this service, no keys and a read-only disk. Set `SANDBOX_URL`.
+   - `none`: refuses them. It is what happens when nothing is set.
+3. **A guard inside the process** (`src/simulation/person_code.py`), which refuses files, network and other programs.
+4. **Doubt**: the sandbox only gets the code and the scenario. Its answer is limited in size, checked field by field, and saved by this side, so the code never sees the links of the files.
 
 ## Installation and Setup
 

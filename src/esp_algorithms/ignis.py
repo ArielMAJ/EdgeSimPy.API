@@ -1,7 +1,32 @@
+"""One agent per service looks for the closest server with room."""
+
 import edge_sim_py as esp
 from edge_sim_py.component_manager import ComponentManager
 from loguru import logger
 from mesa import Agent
+
+
+def algorithm(parameters: dict):
+    """
+    Service management multi-agent system.
+
+    Args:
+        parameters (dict): Has the current step, as "current_step".
+    """
+    set_up_agents()
+
+    logger.info(f"[STEP {parameters['current_step']}]")
+    for agent in ServiceManagementAgent.all():
+        agent.step()
+
+
+def set_up_agents():
+    """Gives an agent to each service, only once."""
+    if ServiceManagementAgent.all():
+        return
+    for service in esp.Service.all():
+        service.agent = ServiceManagementAgent(service)
+    logger.info("Agents set up")
 
 
 class ServiceManagementAgent(ComponentManager, Agent):

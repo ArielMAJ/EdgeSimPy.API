@@ -43,6 +43,18 @@ class Config:
     RUN_TIMEOUT_SECONDS = int(os.getenv("RUN_TIMEOUT_SECONDS", "270"))
     MAX_INPUT_BYTES = int(os.getenv("MAX_INPUT_BYTES", str(50 * 1024 * 1024)))
 
+    MAX_OUTPUT_BYTES = int(os.getenv("MAX_OUTPUT_BYTES", str(200 * 1024 * 1024)))
+    """The results of a run of someone's algorithm, before they are compressed."""
+
+    SANDBOX_URL: str = os.getenv("SANDBOX_URL", "")
+    SANDBOX: str = os.getenv("SANDBOX") or (
+        "vercel" if os.getenv("VERCEL") else "service" if SANDBOX_URL else "none"
+    )
+    """
+    Where the algorithms of people run: `vercel`, a virtual machine for each run,
+    `service`, the container in SANDBOX_URL, or `none`, which refuses them.
+    """
+
     WAIT_FOR_RUNS = (
         os.getenv("WAIT_FOR_RUNS", "true" if os.getenv("VERCEL") else "false").lower()
         == "true"
