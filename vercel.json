@@ -10,5 +10,12 @@
       "src": "/(.*)",
       "dest": "/src/vercel.py"
     }
-  ]
+  ],
+  "git": {
+    "deploymentEnabled": {
+      "ci/**": false,
+      "dependabot/**": false,
+      "release/**": false
+    }
+  }
 }
