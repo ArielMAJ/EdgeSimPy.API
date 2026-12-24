@@ -26,6 +26,11 @@ class VercelIdentityMiddleware:
         await self.app(scope, receive, send)
 
 
+def current_token() -> str | None:
+    """Proves to Vercel which project is running this request."""
+    return _token.get()
+
+
 def identity_headers(bypass_secret: str = "") -> dict[str, str]:
     """
     What opens the protection of another service: the secret that service gave to this
