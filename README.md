@@ -18,6 +18,8 @@ It only downloads from and uploads to the hosts in `STORAGE_HOSTS`. On Vercel th
 
 The algorithms that come with the system are in `src/esp_algorithms`, one file each. People can also send their own, in the same format: a file with a function `algorithm(parameters)`, which runs in every step.
 
+How the parts fit together: [docs/architecture.md](docs/architecture.md).
+
 ## The code of people
 
 It is never run by this service, which has keys and reaches the others. It goes through:
