@@ -1,6 +1,14 @@
 from uuid import UUID
 
-from pydantic import AfterValidator, BaseModel, Field, HttpUrl, field_validator, model_validator
+from pydantic import (
+    ConfigDict,
+    AfterValidator,
+    BaseModel,
+    Field,
+    HttpUrl,
+    field_validator,
+    model_validator,
+)
 from typing_extensions import Annotated
 
 from src.esp_algorithms import EXAMPLES
@@ -45,12 +53,24 @@ class RunAccepted(BaseModel):
     """False when the run continues in the background."""
 
 
+class PaperOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str
+    authors: str
+    url: str
+    abstract: str
+
+
 class AlgorithmOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     name: str
     description: str
     version: int
     code: str
+    paper: PaperOut
 
 
 class CodeToCheck(BaseModel):

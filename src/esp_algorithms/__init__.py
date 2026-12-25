@@ -9,10 +9,19 @@ from pathlib import Path
 
 
 @dataclass(frozen=True)
+class Paper:
+    title: str
+    authors: str
+    url: str = ""
+    abstract: str = ""
+
+
+@dataclass(frozen=True)
 class Example:
     id: str
     name: str
     description: str
+    paper: Paper
     version: int = 1
     """Goes up when its code changes, as runs say which one they used"""
 
@@ -35,11 +44,23 @@ EXAMPLES = {
             "ignis",
             "Ignis",
             "One agent per service looks for the closest server with room.",
+            Paper(
+                "IGNIS: A Multi-Agent Orchestration Strategy for Latency-Sensitive "
+                "Smart City Applications",
+                "Tauane Sales, Ariel Menezes, Larissa Moreira, Rodrigo Moreira, "
+                "Maycon Peixoto",
+            ),
         ),
         Example(
             "thea",
             "Thea",
             "Central heuristic that weighs delay, privacy and power.",
+            Paper(
+                "Thea - a QoS, Privacy, and Power-aware Algorithm for Placing "
+                "Applications on Federated Edges",
+                "Paulo Souza, Carlos Kayser, Lucas Roges, Tiago Ferreto",
+                "https://doi.org/10.1109/PDP59025.2023.00028",
+            ),
         ),
     )
 }
