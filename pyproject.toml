@@ -17,7 +17,7 @@ vercel-sandbox = "^1.5"
 
 [tool.poetry.group.dev.dependencies]
 poetry-plugin-export = "^1.6.0"
-pre-commit = "^3.6.0"
+pre-commit = ">=3.6,<5.0"
 pytest = "^8.0.1"
 pytest-cov = "^4.1.0"
 coverage = "^7.4.1"
