@@ -18,6 +18,8 @@ It only downloads from and uploads to the hosts in `STORAGE_HOSTS`. On Vercel th
 
 The algorithms that come with the system are in `src/esp_algorithms`, one file each. People can also send their own, in the same format: a file with a function `algorithm(parameters)`, which runs in every step.
 
+Thea, Argos and Faticanti are adapted from [paulosevero/thea](https://github.com/paulosevero/thea), by Paulo Severo, which is under the GPL-3.0. `tests/test_original_algorithms.py` checks that they choose the same servers as the original code. When the code of one changes, its `version` in `src/esp_algorithms/__init__.py` goes up, and the system keeps the earlier one in its history.
+
 How the parts fit together: [docs/architecture.md](docs/architecture.md).
 
 ## The code of people
