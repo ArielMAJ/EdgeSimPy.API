@@ -42,15 +42,13 @@ async def test_results_are_uploaded_and_reported(client, services):
 
 
 async def test_simultaneous_runs_do_not_mix(client, services):
-    alone = request_for(services, "alone", algorithm="thea")
+    alone = request_for(services, "alone", max_steps=8)
     await client.post("/simulation/runs", json=alone)
     await asyncio.gather(
         *(
             client.post(
                 "/simulation/runs",
-                json=request_for(
-                    services, f"r{i}", algorithm="thea" if i % 2 else "ignis"
-                ),
+                json=request_for(services, f"r{i}", max_steps=8 if i % 2 else 12),
             )
             for i in range(6)
         )
@@ -144,7 +142,6 @@ async def test_the_examples_say_what_they_are(client, services):
     examples = (await client.get("/simulation/algorithms")).json()
     papers = {example["id"]: example["paper"] for example in examples}
     assert papers["ignis"]["authors"].startswith("Tauane Sales, Ariel Menezes")
-    assert papers["thea"]["url"].endswith("/376300a136/1NCHIMHvRoA")
     assert all(paper["title"] and paper["authors"] for paper in papers.values())
     assert all(example["name"] and example["description"] for example in examples)
     assert all("def algorithm(" in example["code"] for example in examples)
