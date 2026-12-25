@@ -1,0 +1,38 @@
+version: 2
+
+updates:
+  - package-ecosystem: pip
+    directory: /
+    target-branch: dev
+    schedule: { interval: monthly }
+    # Time for others to find out that a new version is malicious
+    cooldown: { default-days: 7 }
+    groups:
+      all:
+        update-types: [minor, patch]
+
+  - package-ecosystem: docker
+    directory: /
+    target-branch: dev
+    schedule: { interval: monthly }
+    # Time for others to find out that a new version is malicious
+    cooldown: { default-days: 7 }
+    groups:
+      all:
+        update-types: [minor, patch]
+    # The version of the language changes by hand
+    ignore:
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule: { interval: monthly }
+    # Time for others to find out that a new version is malicious
+    cooldown: { default-days: 7 }
+    groups:
+      all:
+        update-types: [minor, patch]
