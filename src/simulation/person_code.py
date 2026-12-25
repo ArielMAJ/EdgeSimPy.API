@@ -51,6 +51,8 @@ def load(code: str, say):
     compiled = compile(code, FILE, "exec")
     sys.addaudithook(_refuse)
     with explained():
+        # Running it is the point: it was checked, and this process has no keys and no network
+        # nosemgrep: python.lang.security.audit.exec-detected.exec-detected
         exec(compiled, module.__dict__)
     function = module.__dict__[ENTRY]
 
