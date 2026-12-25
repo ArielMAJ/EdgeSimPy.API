@@ -140,11 +140,13 @@ async def test_long_runs_do_not_repeat_the_past(client, services):
     assert all(len(steps) <= 3 for steps in last["Making Requests"].values())
 
 
-async def test_the_examples_say_their_papers(client, services):
+async def test_the_examples_say_what_they_are(client, services):
     examples = (await client.get("/simulation/algorithms")).json()
     papers = {example["id"]: example["paper"] for example in examples}
     assert papers["ignis"]["authors"].startswith("Tauane Sales, Ariel Menezes")
-    assert papers["thea"]["url"] == "https://doi.org/10.1109/PDP59025.2023.00028"
+    assert papers["thea"]["url"].endswith("/376300a136/1NCHIMHvRoA")
+    assert all(paper["title"] and paper["authors"] for paper in papers.values())
+    assert all(example["name"] and example["description"] for example in examples)
     assert all("def algorithm(" in example["code"] for example in examples)
 
 
