@@ -1,0 +1,23 @@
+name: Security
+
+# Secrets, dangerous code, and known vulnerabilities in the libraries and in the Docker image
+on:
+  pull_request:
+  schedule:
+    # New ones appear without any change here
+    - cron: "14 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security:
+    name: Security
+    uses: ArielMAJ/EdgeSimPy.WEB.Sys/.github/workflows/security.yml@dev
+    with:
+      libraries: pip
