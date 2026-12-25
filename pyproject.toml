@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "edge-sim-py-api"
-version = "2.2.1"
+version = "2.2.2"
 description = "A FastAPI backend microservice for running EdgeSimPy simulations."
 authors = ["ArielMAJ <ariel.maj@hotmail.com>"]
 readme = "README.md"
