@@ -1,6 +1,10 @@
 """
 The algorithms that come with the system. Each one is a single file with a function
 called `algorithm`, exactly like the ones people write, so they are also the examples.
+
+Only code of this project goes here. What is adapted from code with another license, such
+as Thea, is in https://github.com/ArielMAJ/EdgeSimPy.Algorithms and arrives like the code
+of people.
 """
 
 from dataclasses import dataclass
@@ -49,17 +53,6 @@ EXAMPLES = {
                 "Smart City Applications",
                 "Tauane Sales, Ariel Menezes, Larissa Moreira, Rodrigo Moreira, "
                 "Maycon Peixoto",
-            ),
-        ),
-        Example(
-            "thea",
-            "Thea",
-            "Central heuristic that weighs delay, privacy and power.",
-            Paper(
-                "Thea - a QoS, Privacy, and Power-aware Algorithm for Placing "
-                "Applications on Federated Edges",
-                "Paulo Souza, Carlos Kayser, Lucas Roges, Tiago Ferreto",
-                "https://doi.org/10.1109/PDP59025.2023.00028",
             ),
         ),
     )

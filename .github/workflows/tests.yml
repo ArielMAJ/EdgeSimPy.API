@@ -27,4 +27,11 @@ jobs:
           python-version: "3.12"
           cache: poetry
       - run: poetry install --no-root
-      - run: poetry run pytest
+      - run: poetry run pytest --cov
+      - name: Show the coverage in the report
+        if: always()
+        run: |
+          {
+            echo "## Test coverage"
+            poetry run coverage report --format=markdown --skip-covered --sort=cover
+          } >> "$GITHUB_STEP_SUMMARY"
