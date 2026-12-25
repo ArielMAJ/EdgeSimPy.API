@@ -10,6 +10,10 @@ updates:
     groups:
       all:
         update-types: [minor, patch]
+    # EdgeSimPy only works with mesa 1
+    ignore:
+      - dependency-name: mesa
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
