@@ -140,6 +140,14 @@ async def test_long_runs_do_not_repeat_the_past(client, services):
     assert all(len(steps) <= 3 for steps in last["Making Requests"].values())
 
 
+async def test_the_examples_say_their_papers(client, services):
+    examples = (await client.get("/simulation/algorithms")).json()
+    papers = {example["id"]: example["paper"] for example in examples}
+    assert papers["ignis"]["authors"].startswith("Tauane Sales, Ariel Menezes")
+    assert papers["thea"]["url"] == "https://doi.org/10.1109/PDP59025.2023.00028"
+    assert all("def algorithm(" in example["code"] for example in examples)
+
+
 async def test_only_health_is_open(client):
     no_key = {"API-KEY": ""}
     assert (await client.get("/health", headers=no_key)).status_code == 200

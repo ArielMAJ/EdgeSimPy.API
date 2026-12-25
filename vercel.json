@@ -13,9 +13,9 @@
   ],
   "git": {
     "deploymentEnabled": {
-      "ci/**": false,
-      "dependabot/**": false,
-      "release/**": false
+      "**": false,
+      "main": true,
+      "release/**": true
     }
   }
 }

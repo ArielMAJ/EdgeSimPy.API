@@ -19,16 +19,7 @@ router = APIRouter()
 @router.get("/algorithms", response_model=list[AlgorithmOut])
 async def list_algorithms():
     """The ones that come with the system, with their code."""
-    return [
-        AlgorithmOut(
-            id=example.id,
-            name=example.name,
-            description=example.description,
-            version=example.version,
-            code=example.code,
-        )
-        for example in EXAMPLES.values()
-    ]
+    return list(EXAMPLES.values())
 
 
 @router.post("/algorithms/check", response_model=list[ProblemOut])
