@@ -52,8 +52,8 @@ These steps assume you have `make` installed. If you don't have it, copy and run
 1. **Clone the Repository**
 
    ```bash
-   git clone https://github.com/ArielMAJ/FastAPI-backend-template.git
-   cd FastAPI-backend-template
+   git clone https://github.com/ArielMAJ/ARTA.SSO.git
+   cd ARTA.SSO
    ```
 
 2. **Set Up Environment Variables**
