@@ -61,6 +61,7 @@ EXAMPLES = {
             "Ignis (instant)",
             "Ignis, with services that start immediately, without download time.",
             IGNIS,
+            version=2,
         ),
     )
 }
