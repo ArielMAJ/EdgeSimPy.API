@@ -40,7 +40,7 @@ from src.utils.vercel_identity import current_token
 
 ROOT = Path(__file__).parents[2]
 FOLDER = "/vercel/sandbox"
-PARTS = ("src/simulation", "src/esp_algorithms")
+PART = "src/simulation"
 SMALL = SandboxResources(vcpus=1, memory=2048)
 PREPARE_SECONDS = 240
 TIME_IS_UP = 124
@@ -66,7 +66,7 @@ async def run(request: bytes) -> bytes:
     except SandboxApiError as error:
         logger.error(f"The sandbox could not be used: {error!r}")
         raise SandboxUnavailable(
-            "The place where own algorithms run is busy, or reached its limit of this "
+            "The place where algorithms run is busy, or reached its limit of this "
             "month. Try again later."
         ) from error
     finally:
@@ -133,7 +133,7 @@ async def _prepare(client: SandboxClient, name: str, files: dict[str, bytes]) ->
         name=name,
         resources=SandboxResources(vcpus=2, memory=4096),
         persistent=True,
-        # Only here, before any code of a person gets in
+        # Only here, before the code of any algorithm gets in
         network_policy=NetworkPolicy.allow_all(),
         execution_time_limit=timedelta(seconds=PREPARE_SECONDS),
         destroy=False,
@@ -164,8 +164,7 @@ async def _prepare(client: SandboxClient, name: str, files: dict[str, bytes]) ->
 
 def _files() -> dict[str, bytes]:
     paths = [ROOT / "requirements.txt", ROOT / "src/__init__.py"]
-    for part in PARTS:
-        paths += sorted((ROOT / part).glob("*.py"))
+    paths += sorted((ROOT / PART).glob("*.py"))
     return {str(path.relative_to(ROOT)): path.read_bytes() for path in paths}
 
 
@@ -185,6 +184,6 @@ async def _credentials() -> SandboxCredentials:
     """The short-lived identity that Vercel gives to this request."""
     token = current_token()
     if not token:
-        raise SandboxUnavailable("Own algorithms can't run in this system yet.")
+        raise SandboxUnavailable("Algorithms can't run in this system yet.")
     who = decode_oidc_payload(token)
     return SandboxCredentials(token, who["owner_id"], who["project_id"])

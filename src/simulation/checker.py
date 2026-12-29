@@ -1,4 +1,4 @@
-"""Reads the code of a person without running it, and says what is wrong and where."""
+"""Reads an algorithm without running it, and says what is wrong, and where."""
 
 import ast
 from dataclasses import dataclass

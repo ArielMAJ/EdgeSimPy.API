@@ -2,9 +2,7 @@ from dataclasses import asdict
 
 from fastapi import APIRouter, Response, status
 
-from src.esp_algorithms import EXAMPLES
 from src.schemas.run_schema import (
-    AlgorithmOut,
     CodeToCheck,
     ProblemOut,
     RunAccepted,
@@ -14,12 +12,6 @@ from src.services.run_service import RunService
 from src.simulation.checker import check
 
 router = APIRouter()
-
-
-@router.get("/algorithms", response_model=list[AlgorithmOut])
-async def list_algorithms():
-    """The ones that come with the system, with their code."""
-    return list(EXAMPLES.values())
 
 
 @router.post("/algorithms/check", response_model=list[ProblemOut])

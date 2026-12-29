@@ -1,5 +1,5 @@
 """
-Runs the algorithm of a person. The code only meets the scenario, inside the sandbox.
+Runs an algorithm. Whoever wrote it, the code only meets the scenario, inside the sandbox.
 This side has the links of the files, and doubts everything that comes back.
 """
 

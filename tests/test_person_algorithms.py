@@ -1,4 +1,4 @@
-"""The code of people: what is refused before running, and what can't happen while it runs."""
+"""The code of the algorithms: what is refused before running, and what can't happen while it runs."""
 
 import json
 import os
@@ -6,30 +6,16 @@ import os
 import pytest
 
 from src.configs.env import Config
-from src.esp_algorithms import EXAMPLES
 from src.sandbox import server
 from src.services import person_run
 from src.simulation.checker import check
 from src.simulation.rules import MAX_CODE_LENGTH
 from tests.conftest import id_of
-from tests.test_runs import request_for
+from tests.test_runs import FIRST_WITH_ROOM, request_for
 
 pytestmark = pytest.mark.anyio
 
 NOTHING = "def algorithm(parameters):\n    pass\n"
-
-
-@pytest.fixture
-def sandbox(monkeypatch):
-    """The process of the sandbox service, without its container."""
-
-    async def run_isolated(request: bytes) -> bytes:
-        response = await server._run(request)
-        if response.status_code != 200:
-            raise person_run.SimulationError(response.body.decode())
-        return response.body
-
-    monkeypatch.setattr(person_run, "run_isolated", run_isolated)
 
 
 async def simulate(client, services, code, name="mine", **changes):
@@ -41,9 +27,8 @@ async def simulate(client, services, code, name="mine", **changes):
 # Before running
 
 
-@pytest.mark.parametrize("example", EXAMPLES.values(), ids=EXAMPLES)
-def test_the_examples_follow_the_rules(example):
-    assert check(example.code) == []
+def test_a_normal_algorithm_follows_the_rules():
+    assert check(FIRST_WITH_ROOM) == []
 
 
 @pytest.mark.parametrize(
@@ -101,18 +86,6 @@ async def test_checks_by_request(client, services):
 # While it runs
 
 
-@pytest.mark.parametrize("name", EXAMPLES)
-async def test_an_example_gives_the_same_as_someones_copy(
-    client, services, sandbox, name
-):
-    await client.post("/simulation/runs", json=request_for(services, algorithm=name))
-    report = await simulate(client, services, EXAMPLES[name].code)
-    assert report["status"] == "succeeded"
-    example, copy = services.saved("run-trace"), services.saved("mine-trace")
-    assert copy["frames"] == example["frames"]
-    assert copy["summary"] == example["summary"]
-
-
 async def test_what_it_prints_is_a_decision(client, services, sandbox):
     code = 'def algorithm(parameters):\n    print("step", parameters["current_step"])'
     await simulate(client, services, code)
@@ -128,9 +101,7 @@ async def test_errors_say_the_line(client, services, sandbox):
 
 async def test_endless_loop_is_stopped(client, services, sandbox, monkeypatch):
     monkeypatch.setattr(server, "SECONDS", 4)
-    report = await simulate(
-        client, services, "def algorithm(p):\n    while True: pass"
-    )
+    report = await simulate(client, services, "def algorithm(p):\n    while True: pass")
     assert "was stopped" in report["error"]
 
 
@@ -214,7 +185,8 @@ async def test_without_a_sandbox_nothing_runs(client, services, monkeypatch):
     assert "can't run in this system" in report["error"]
 
 
-async def test_only_the_examples_run_by_name(client, services):
-    body = request_for(services, algorithm="custom")
+async def test_a_run_needs_its_code(client, services):
+    body = request_for(services, algorithm="ignis")
+    del body["code"]
     assert (await client.post("/simulation/runs", json=body)).status_code == 422
-
+    assert not services.reports

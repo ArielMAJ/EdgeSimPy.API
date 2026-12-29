@@ -12,7 +12,7 @@ flowchart LR
     orch["Orch"] -->|"run this, with links to its files"| api["API<br/><i>FastAPI and EdgeSimPy, this repository</i>"]
     api -->|"downloads the scenario, uploads the results"| storage[("Storage")]
     api -->|"running, finished or failed"| logger["Logger"]
-    api -->|"code of people"| sandbox["Sandbox"]
+    api -->|"code of the algorithm"| sandbox["Sandbox"]
 ```
 
 It has no database, and knows nothing about who is running each simulation besides a number.
@@ -21,23 +21,21 @@ It has no database, and knows nothing about who is running each simulation besid
 
 ```mermaid
 flowchart TD
-    request(["Request of Orch"]) --> entrypoints["entrypoints<br/><i>algorithms, check, runs</i>"]
+    request(["Request of Orch"]) --> entrypoints["entrypoints<br/><i>check, runs</i>"]
     entrypoints --> checker["simulation/checker<br/><i>would this code run?</i>"]
     entrypoints --> runs["RunService<br/><i>how many at once, and for how long</i>"]
     runs --> reporter["RunReporter"]
-    runs -->|"algorithms that come with it"| worker["simulation/worker<br/><i>a new process</i>"]
-    runs -->|"algorithm of a person"| person["person_run<br/><i>moves the files, doubts the answer</i>"]
-    person --> guest["simulation/guest<br/><i>inside the sandbox</i>"]
-    worker --> simulate["simulation/simulate<br/><i>EdgeSimPy, and the recording</i>"]
-    guest --> simulate
+    runs --> person["person_run<br/><i>moves the files, doubts the answer</i>"]
+    person --> guest["simulation/guest<br/><i>a new process, inside the sandbox</i>"]
+    guest --> simulate["simulation/simulate<br/><i>EdgeSimPy, and the recording</i>"]
     reporter --> logger["Logger"]
-    worker --> storage[("Storage")]
-    person --> storage
+    person --> storage[("Storage")]
 ```
 
-Each simulation has a process of its own because EdgeSimPy keeps its state in globals, and two of them would mix.
+Each simulation has a process of its own because EdgeSimPy keeps its state in globals, and two of them would mix. No
+algorithm is here: the code comes with each run, also of the ones that come with the system.
 
-## 3. How the code of a person runs
+## 3. How a run works
 
 ```mermaid
 sequenceDiagram

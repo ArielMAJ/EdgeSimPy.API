@@ -1,6 +1,6 @@
 """
-Where the code of people runs. It never runs in this service, which has keys and can
-reach the others. Without a sandbox, it is refused.
+Where the algorithms run. They never run in this service, which has keys and can reach
+the others. Without a sandbox, every run is refused.
 """
 
 from src.configs.env import Config
@@ -20,7 +20,7 @@ async def run_isolated(request: bytes) -> bytes:
         from src.sandbox import client
 
         return await client.run(request)
-    raise SandboxUnavailable("Own algorithms can't run in this system yet.")
+    raise SandboxUnavailable("Algorithms can't run in this system yet.")
 
 
 __all__ = ["SandboxUnavailable", "run_isolated"]

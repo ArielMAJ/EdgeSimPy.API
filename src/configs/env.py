@@ -51,8 +51,8 @@ class Config:
         "vercel" if os.getenv("VERCEL") else "service" if SANDBOX_URL else "none"
     )
     """
-    Where the algorithms of people run: `vercel`, a virtual machine for each run,
-    `service`, the container in SANDBOX_URL, or `none`, which refuses them.
+    Where the algorithms run: `vercel`, a virtual machine for each run, `service`, the
+    container in SANDBOX_URL, or `none`, which refuses every run.
     """
 
     WAIT_FOR_RUNS = (

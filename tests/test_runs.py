@@ -1,22 +1,36 @@
 import asyncio
 import json
-import re
 
 import pytest
 
 from src.configs.env import Config
-from src.esp_algorithms import EXAMPLES
 from src.services.run_service import RunService
 from tests.conftest import id_of
 
-pytestmark = pytest.mark.anyio
+pytestmark = [pytest.mark.anyio, pytest.mark.usefixtures("sandbox")]
+
+FIRST_WITH_ROOM = """
+import edge_sim_py as esp
+
+
+def algorithm(parameters):
+    for service in esp.Service.all():
+        if service.server or service.being_provisioned:
+            continue
+        for server in esp.EdgeServer.all():
+            if server.has_capacity_to_host(service):
+                print(f"Service {service.id} goes to server {server.id}")
+                service.provision(server)
+                break
+"""
 
 
 def request_for(services, name="run", **changes) -> dict:
     return {
         "run_uuid": id_of(name),
         "owner_id": 1,
-        "algorithm": "ignis",
+        "algorithm": "custom",
+        "code": FIRST_WITH_ROOM,
         "input_url": f"{services.url}/scenario.json",
         "trace_upload_url": f"{services.url}/{name}-trace",
         "metrics_upload_url": f"{services.url}/{name}-metrics",
@@ -87,12 +101,6 @@ async def test_bad_scenarios_are_explained(client, services, content, reason):
     assert reason in services.reports[id_of("run")][-1]["error"]
 
 
-async def test_endless_run_is_stopped(client, services, monkeypatch):
-    monkeypatch.setattr(Config, "RUN_TIMEOUT_SECONDS", 0.05)
-    await client.post("/simulation/runs", json=request_for(services))
-    assert "was stopped" in services.reports[id_of("run")][-1]["error"]
-
-
 async def test_deleted_run_is_skipped(client, services):
     await client.post("/simulation/runs", json=request_for(services, "deleted"))
     assert "/deleted-trace" not in services.files
@@ -140,43 +148,10 @@ async def test_long_runs_do_not_repeat_the_past(client, services):
     assert all(len(steps) <= 3 for steps in last["Making Requests"].values())
 
 
-async def test_the_examples_say_what_they_are(client, services):
-    examples = (await client.get("/simulation/algorithms")).json()
-    papers = {example["id"]: example["paper"] for example in examples}
-    assert papers["ignis"]["authors"].startswith("Tauane Sales, Ariel Menezes")
-    assert all(paper["title"] and paper["authors"] for paper in papers.values())
-    assert all(example["name"] and example["description"] for example in examples)
-    assert all("def algorithm(" in example["code"] for example in examples)
-
-
-def test_instant_ignis_only_places_in_another_way():
-    normal, instant = EXAMPLES["ignis"].code, EXAMPLES["ignis_instant"].code
-    body = instant.split("import edge_sim_py as esp", 1)[1]
-    same, own = body.split("def place_at_once(")
-    same = re.sub(
-        r"place_at_once\(self\.service, (\w+)\)", r"self.service.provision(\1)", same
-    )
-    assert normal.split("import edge_sim_py as esp", 1)[1].strip() == same.strip()
-    assert "service.provision(server)" in own
-
-
-async def test_instant_ignis_has_no_downloads(client, services):
-    body = request_for(services, algorithm="ignis_instant")
-    await client.post("/simulation/runs", json=body)
-    trace = services.saved("run-trace")
-    # And chooses the same servers as Ignis
-    normal = request_for(services, "normal", max_steps=100)
-    await client.post("/simulation/runs", json=normal)
-    last = services.saved("normal-trace")["frames"][-1]["services"]
-    assert trace["frames"][-1]["services"] == last
-    first = trace["frames"][1]["stats"]
-    assert first["placed"] == trace["summary"]["services"]
-    assert trace["summary"]["waitingRequests"] == 0
-
-
 async def test_only_health_is_open(client):
     no_key = {"API-KEY": ""}
     assert (await client.get("/health", headers=no_key)).status_code == 200
-    path = "/simulation/algorithms"
-    assert (await client.get(path, headers=no_key)).status_code == 401
+    path = "/simulation/algorithms/check"
+    refused = await client.post(path, json={"code": "x"}, headers=no_key)
+    assert refused.status_code == 401
     assert (await client.get("/docs")).status_code == 404

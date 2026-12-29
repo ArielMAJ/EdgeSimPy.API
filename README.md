@@ -2,13 +2,12 @@
 
 Runs simulations with [EdgeSimPy](https://github.com/ArielMAJ/EdgeSimPy). Part of the [EdgeSimPy web system](https://github.com/ArielMAJ/EdgeSimPy.WEB.Sys).
 
-- Every simulation runs in **its own process** (`python -m src.simulation.worker`), because EdgeSimPy keeps its state in globals. Many can run at the same time without affecting each other.
+- Every simulation runs in **its own process** (`python -m src.simulation.guest`), inside a sandbox, because EdgeSimPy keeps its state in globals. Many can run at the same time without affecting each other.
 - Big files never pass through the API. It gets a **link** to the scenario, downloads it, and uploads the results to other links.
 - It tells the Logger when a run starts, ends or fails.
 
 | Endpoint | What it does |
 | --- | --- |
-| `GET /simulation/algorithms` | Lists the algorithms that come with the system, with their code |
 | `POST /simulation/algorithms/check` | Says what stops some code from running here, and where |
 | `POST /simulation/runs` | Starts a run |
 
@@ -16,21 +15,19 @@ Each run writes two compressed JSON files: `trace.json.gz`, with what happened i
 
 It only downloads from and uploads to the hosts in `STORAGE_HOSTS`. On Vercel the function answers when the run ends, so a run can't take longer than its time limit. Elsewhere it answers at once and runs in the background.
 
-The algorithms that come with the system are in `src/esp_algorithms`, one file each. People can also send their own, in the same format: a file with a function `algorithm(parameters)`, which runs in every step.
-
-Only code of this project goes there. Thea, Argos and Faticanti are adapted from code under the GPL-3.0, so they are in [EdgeSimPy.Algorithms](https://github.com/ArielMAJ/EdgeSimPy.Algorithms), and arrive here like the code of people. When the code of one changes, its `version` in `src/esp_algorithms/__init__.py` goes up, and the system keeps the earlier one in its history.
+It has no algorithm of its own. Each run brings the code of one: a file with a function `algorithm(parameters)`, which runs in every step. The ones that come with the system are in [EdgeSimPy.Algorithms.Own](https://github.com/ArielMAJ/EdgeSimPy.Algorithms.Own) and [EdgeSimPy.Algorithms.GPL](https://github.com/ArielMAJ/EdgeSimPy.Algorithms.GPL), and arrive here like the ones that people write.
 
 How the parts fit together: [docs/architecture.md](docs/architecture.md).
 
-## The code of people
+## The code of the algorithms
 
-It is never run by this service, which has keys and reaches the others. It goes through:
+It is never run by this service, which has keys and reaches the others. Whoever wrote it, it goes through:
 
 1. **A check** (`src/simulation/checker.py`), which reads the code without running it and refuses modules and names that reach the machine. It is for clear answers, as Python can always be tricked from inside.
 2. **A sandbox**, chosen by `SANDBOX`:
    - `vercel`, online: a new virtual machine for each run, with no network, destroyed at the end. The first run prepares one with the simulator, and the others start from its copy.
    - `service`, for development: the same image running `python -m src.sandbox.server`, in a container with no network other than this service, no keys and a read-only disk. Set `SANDBOX_URL`.
-   - `none`: refuses them. It is what happens when nothing is set.
+   - `none`: no simulation runs. It is what happens when nothing is set.
 3. **A guard inside the process** (`src/simulation/person_code.py`), which refuses files, network and other programs.
 4. **Doubt**: the sandbox only gets the code and the scenario. Its answer is limited in size, checked field by field, and saved by this side, so the code never sees the links of the files.
 

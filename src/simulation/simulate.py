@@ -6,13 +6,9 @@ import edge_sim_py as esp
 import numpy as np
 from loguru import logger
 
-from src.esp_algorithms import EXAMPLES
 from src.simulation import person_code
 from src.simulation.errors import SimulationError
 from src.simulation.trace import TraceRecorder
-
-SPEAKERS = ("src.esp_algorithms", person_code.MODULE)
-"""Modules whose logs are shown as decisions"""
 
 
 def run_simulation(run: dict, scenario: dict) -> tuple[dict, dict]:
@@ -28,12 +24,10 @@ def run_simulation(run: dict, scenario: dict) -> tuple[dict, dict]:
         say,
         format="{message}",
         level="INFO",
-        filter=lambda record: (record["name"] or "").startswith(SPEAKERS),
+        # Only what the algorithm writes is a decision
+        filter=lambda record: (record["name"] or "").startswith(person_code.MODULE),
     )
-    if run.get("code"):
-        algorithm = person_code.load(run["code"], say)
-    else:
-        algorithm = EXAMPLES[run["algorithm"]].load()
+    algorithm = person_code.load(run["code"], say)
 
     # After loading, so what the code does while it loads doesn't change the scenario
     seed(run["seed"])
