@@ -133,7 +133,7 @@ class ServiceManagementAgent(ComponentManager, Agent):
 
 
 def place_at_once(service: esp.Service, server: esp.EdgeServer) -> None:
-    """What service.provision() does, with its image already downloaded."""
+    """As its image is already there, the simulator starts it in this same step."""
     service.provision(server)
     image = esp.ContainerImage.find_by("digest", service.image_digest)
     for layer in list(server.waiting_queue):
@@ -141,5 +141,3 @@ def place_at_once(service: esp.Service, server: esp.EdgeServer) -> None:
             server.waiting_queue.remove(layer)
             server.container_layers.append(layer)
             layer.server = server
-    # The state of the service, if it has one, still takes its time to move
-    service.step()

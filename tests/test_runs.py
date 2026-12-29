@@ -164,6 +164,11 @@ async def test_instant_ignis_has_no_downloads(client, services):
     body = request_for(services, algorithm="ignis_instant")
     await client.post("/simulation/runs", json=body)
     trace = services.saved("run-trace")
+    # And chooses the same servers as Ignis
+    normal = request_for(services, "normal", max_steps=100)
+    await client.post("/simulation/runs", json=normal)
+    last = services.saved("normal-trace")["frames"][-1]["services"]
+    assert trace["frames"][-1]["services"] == last
     first = trace["frames"][1]["stats"]
     assert first["placed"] == trace["summary"]["services"]
     assert trace["summary"]["waitingRequests"] == 0
