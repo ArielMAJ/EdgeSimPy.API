@@ -10,6 +10,8 @@ import pytest
 
 from src.app import get_app
 from src.configs.env import Config
+from src.sandbox import server
+from src.services import person_run
 from src.services.run_service import RunService
 
 SCENARIO = Path(__file__).parent / "fixtures" / "small_scenario.json"
@@ -79,6 +81,19 @@ def services(monkeypatch):
     monkeypatch.setattr(RunService, "_slots", None)
     yield fake
     fake.server.shutdown()
+
+
+@pytest.fixture
+def sandbox(monkeypatch):
+    """The process of the sandbox service, without its container."""
+
+    async def run_isolated(request: bytes) -> bytes:
+        response = await server._run(request)
+        if response.status_code != 200:
+            raise person_run.SimulationError(response.body.decode())
+        return response.body
+
+    monkeypatch.setattr(person_run, "run_isolated", run_isolated)
 
 
 @pytest.fixture

@@ -1,4 +1,4 @@
-"""Prepares the code of a person to run. Only used inside the sandbox."""
+"""Prepares the code of an algorithm to run. Only used inside the sandbox."""
 
 import builtins
 import sys

@@ -1,7 +1,7 @@
 """
-What the code of a person may use. This is not what keeps the system safe, as Python can
-always be tricked from inside: the sandbox does that. It gives clear answers before a run
-and makes the sandbox the second thing to break, not the first.
+What the code of an algorithm may use. This is not what keeps the system safe, as Python
+can always be tricked from inside: the sandbox does that. It gives clear answers before a
+run and makes the sandbox the second thing to break, not the first.
 """
 
 MAX_CODE_LENGTH = 100_000

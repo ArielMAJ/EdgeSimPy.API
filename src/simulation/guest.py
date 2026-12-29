@@ -1,5 +1,5 @@
 """
-Entrypoint of the process that runs the code of a person, inside the sandbox.
+Entrypoint of the process that runs the code of an algorithm, inside the sandbox.
 
 Reads the run and its scenario from the standard input, and writes the results to the
 standard output. It gets no key, no address and no link: whoever started the sandbox
