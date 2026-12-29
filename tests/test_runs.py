@@ -1,9 +1,11 @@
 import asyncio
 import json
+import re
 
 import pytest
 
 from src.configs.env import Config
+from src.esp_algorithms import EXAMPLES
 from src.services.run_service import RunService
 from tests.conftest import id_of
 
@@ -145,6 +147,26 @@ async def test_the_examples_say_what_they_are(client, services):
     assert all(paper["title"] and paper["authors"] for paper in papers.values())
     assert all(example["name"] and example["description"] for example in examples)
     assert all("def algorithm(" in example["code"] for example in examples)
+
+
+def test_instant_ignis_only_places_in_another_way():
+    normal, instant = EXAMPLES["ignis"].code, EXAMPLES["ignis_instant"].code
+    body = instant.split("import edge_sim_py as esp", 1)[1]
+    same, own = body.split("def place_at_once(")
+    same = re.sub(
+        r"place_at_once\(self\.service, (\w+)\)", r"self.service.provision(\1)", same
+    )
+    assert normal.split("import edge_sim_py as esp", 1)[1].strip() == same.strip()
+    assert "service.provision(server)" in own
+
+
+async def test_instant_ignis_has_no_downloads(client, services):
+    body = request_for(services, algorithm="ignis_instant")
+    await client.post("/simulation/runs", json=body)
+    trace = services.saved("run-trace")
+    first = trace["frames"][1]["stats"]
+    assert first["placed"] == trace["summary"]["services"]
+    assert trace["summary"]["waitingRequests"] == 0
 
 
 async def test_only_health_is_open(client):
