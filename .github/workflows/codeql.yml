@@ -26,3 +26,8 @@ jobs:
     uses: ArielMAJ/EdgeSimPy.WEB.Sys/.github/workflows/codeql.yml@dev
     with:
       languages: '["python", "actions"]'
+      # Only about style, and the code of Ignis is the one of its article, in both of its files
+      config: |
+        query-filters:
+          - exclude:
+              id: py/mixed-returns

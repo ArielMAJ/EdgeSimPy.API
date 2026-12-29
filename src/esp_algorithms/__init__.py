@@ -41,6 +41,12 @@ class Example:
         return import_module(self.module).algorithm
 
 
+IGNIS = Paper(
+    "IGNIS: A Multi-Agent Orchestration Strategy for Latency-Sensitive "
+    "Smart City Applications",
+    "Tauane Sales, Ariel Menezes, Larissa Moreira, Rodrigo Moreira, Maycon Peixoto",
+)
+
 EXAMPLES = {
     example.id: example
     for example in (
@@ -48,12 +54,13 @@ EXAMPLES = {
             "ignis",
             "Ignis",
             "One agent per service looks for the closest server with room.",
-            Paper(
-                "IGNIS: A Multi-Agent Orchestration Strategy for Latency-Sensitive "
-                "Smart City Applications",
-                "Tauane Sales, Ariel Menezes, Larissa Moreira, Rodrigo Moreira, "
-                "Maycon Peixoto",
-            ),
+            IGNIS,
+        ),
+        Example(
+            "ignis_instant",
+            "Ignis (instant)",
+            "Ignis, with services that start immediately, without download time.",
+            IGNIS,
         ),
     )
 }
